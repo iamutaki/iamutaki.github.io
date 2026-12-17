@@ -2,6 +2,13 @@
 {%- assign page_desc = page.description | default: site.description -%}
 {%- assign page_url = page.url | replace: 'index.html', '' | absolute_url -%}
 {%- assign page_image = page.image | default: '/og.png' | absolute_url -%}
+{%- assign page_image_type = page.image_type | default: 'image/png' -%}
+{%- assign page_image_width = page.image_width | default: 1200 -%}
+{%- assign page_image_height = page.image_height | default: 630 -%}
+{%- assign page_image_alt = page.image_alt | default: page_title -%}
+{%- assign page_lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign og_locale = 'en_US' -%}
+{%- if page_lang == 'id' -%}{%- assign og_locale = 'id_ID' -%}{%- endif -%}
 {%- assign page_type = page.og_type | default: 'website' -%}
 {%- assign is_home = false -%}
 {%- if page.url == '/' or page.path == 'index.html' -%}{%- assign is_home = true -%}{%- endif -%}
@@ -25,7 +32,7 @@
 <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
 <meta name="color-scheme" content="light dark" />
 <link rel="canonical" href="{{ page_url }}" />
-<link rel="alternate" hreflang="en" href="{{ page_url }}" />
+<link rel="alternate" hreflang="{{ page_lang }}" href="{{ page_url }}" />
 <link rel="alternate" hreflang="x-default" href="{{ page_url }}" />
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ '/sitemap.xml' | absolute_url }}" />
 <link rel="author" href="{{ '/humans.txt' | absolute_url }}" />
@@ -34,16 +41,16 @@
 <!-- Open Graph -->
 <meta property="og:type" content="{{ page_type }}" />
 <meta property="og:site_name" content="{{ site.title }}" />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content="{{ og_locale }}" />
 <meta property="og:title" content="{{ page_title }}" />
 <meta property="og:description" content="{{ page_desc }}" />
 <meta property="og:url" content="{{ page_url }}" />
 <meta property="og:image" content="{{ page_image }}" />
 <meta property="og:image:secure_url" content="{{ page_image }}" />
-<meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="{{ page_title }}" />
+<meta property="og:image:type" content="{{ page_image_type }}" />
+<meta property="og:image:width" content="{{ page_image_width }}" />
+<meta property="og:image:height" content="{{ page_image_height }}" />
+<meta property="og:image:alt" content="{{ page_image_alt }}" />
 {%- if page_type == 'article' %}
 <meta property="article:author" content="{{ site.author.name }}" />
 {%- if page.date %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}" />{%- endif %}
@@ -55,7 +62,7 @@
 <meta name="twitter:title" content="{{ page_title }}" />
 <meta name="twitter:description" content="{{ page_desc }}" />
 <meta name="twitter:image" content="{{ page_image }}" />
-<meta name="twitter:image:alt" content="{{ page_title }}" />
+<meta name="twitter:image:alt" content="{{ page_image_alt }}" />
 
 <script type="application/ld+json">
 {
@@ -122,10 +129,10 @@
       "primaryImageOfPage": {
         "@type": "ImageObject",
         "url": "{{ page_image }}",
-        "width": 1200,
-        "height": 630
+        "width": {{ page_image_width }},
+        "height": {{ page_image_height }}
       },
-      "inLanguage": "en",
+      "inLanguage": "{{ page_lang }}",
       "potentialAction": {
         "@type": "ReadAction",
         "target": "{{ page_url }}"
@@ -150,13 +157,25 @@
           "position": 1,
           "name": "Home",
           "item": "{{ site.url }}/"
+        }{% if page.breadcrumb_parent_name %},
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ page.breadcrumb_parent_name | jsonify }},
+          "item": "{{ page.breadcrumb_parent_url | absolute_url }}"
         },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page.title | default: page_title | jsonify }},
+          "item": "{{ page_url }}"
+        }{% else %},
         {
           "@type": "ListItem",
           "position": 2,
           "name": {{ page.title | default: page_title | jsonify }},
           "item": "{{ page_url }}"
-        }
+        }{% endif %}
       ]
     }{% endunless %}{% if page_type == 'article' %},
     {
@@ -170,7 +189,7 @@
       "author": { "@id": "{{ site.url }}/#person" },
       "publisher": { "@id": "{{ site.url }}/#person" },
       "mainEntityOfPage": { "@id": "{{ page_url }}#webpage" },
-      "inLanguage": "en",
+      "inLanguage": "{{ page_lang }}",
       "isAccessibleForFree": true
     }{% endif %}
   ]
